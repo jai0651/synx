@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/commitai/commitai/pkg/ai"
+	"github.com/synx/synx/pkg/ai"
 )
 
 // Client wraps AI provider clients with retry logic
@@ -63,6 +63,15 @@ func (c *Client) GenerateCommitMessage(ctx context.Context, diff, model string) 
 	}
 
 	return "", fmt.Errorf("failed after 5 attempts: %w", lastErr)
+}
+
+// SuggestCommand generates command suggestions using AI
+func (c *Client) SuggestCommand(ctx context.Context, prompt, model string) (string, error) {
+	// Use existing provider with shorter timeout for suggestions
+	reqCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	return c.provider.Generate(reqCtx, prompt, model)
 }
 
 // buildCommitPrompt constructs the prompt for commit message generation

@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/commitai/commitai/internal/git"
+	"github.com/synx/synx/internal/git"
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
 )

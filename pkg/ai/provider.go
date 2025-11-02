@@ -239,8 +239,8 @@ func (p *OpenRouterProvider) Generate(ctx context.Context, prompt, model string)
 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+p.apiKey)
-	req.Header.Set("HTTP-Referer", "https://github.com/commitai/commitai")
-	req.Header.Set("X-Title", "CommitAI")
+	req.Header.Set("HTTP-Referer", "https://github.com/synx/synx")
+	req.Header.Set("X-Title", "Synx")
 
 	resp, err := HTTPClient.Do(req)
 	if err != nil {

@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/commitai/commitai/pkg/config"
+	"github.com/synx/synx/pkg/config"
 )
 
 // Config represents the application configuration
@@ -28,7 +28,7 @@ func NewManager() (*Manager, error) {
 		if err != nil {
 			return nil, fmt.Errorf("failed to get home directory: %w", err)
 		}
-		configPath = filepath.Join(homeDir, ".commitai", "config.json")
+		configPath = filepath.Join(homeDir, ".synx", "config.json")
 	}
 
 	storage, err := config.NewStorage(configPath)

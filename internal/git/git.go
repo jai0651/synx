@@ -53,8 +53,8 @@ if [ "$COMMIT_SOURCE" != "message" ] && [ -z "$SHA1" ]; then
     exit 0
   fi
 
-  # Generate commit message using commitai
-  commitai generate --insert --file "$COMMIT_MSG_FILE" 2>/dev/null || true
+  # Generate commit message using synx
+  synx generate --insert --file "$COMMIT_MSG_FILE" 2>/dev/null || true
 fi
 `
 

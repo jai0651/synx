@@ -3,7 +3,7 @@ package cli
 import (
 	"fmt"
 
-	"github.com/commitai/commitai/internal/config"
+	"github.com/synx/synx/internal/config"
 	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
 )
@@ -30,7 +30,7 @@ func newConfigSetCmd() *cobra.Command {
 		Use:   "set",
 		Short: "Set configuration values",
 		Long: `Set configuration values. API keys are encrypted before storage.
-You can also use environment variables COMMITAI_PROVIDER, COMMITAI_API_KEY, and COMMITAI_MODEL.`,
+You can also use environment variables SYNX_PROVIDER, SYNX_API_KEY, and SYNX_MODEL.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfgMgr, err := config.NewManager()
 			if err != nil {
@@ -89,7 +89,7 @@ func newConfigGetCmd() *cobra.Command {
 			}
 
 			if cfg == nil {
-				fmt.Println("No configuration found. Use 'commitai config set' to configure.")
+				fmt.Println("No configuration found. Use 'synx config set' to configure.")
 				return nil
 			}
 

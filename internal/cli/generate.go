@@ -6,10 +6,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/commitai/commitai/internal/ai"
-	"github.com/commitai/commitai/internal/config"
-	"github.com/commitai/commitai/internal/git"
 	"github.com/spf13/cobra"
+	"github.com/synx/synx/internal/ai"
+	"github.com/synx/synx/internal/config"
+	"github.com/synx/synx/internal/git"
 )
 
 func newGenerateCmd() *cobra.Command {
@@ -41,18 +41,18 @@ The message can be printed to stdout or inserted into a commit message file.`,
 			}
 
 			// Check environment variable overrides
-			if provider := os.Getenv("COMMITAI_PROVIDER"); provider != "" {
+			if provider := os.Getenv("SYNX_PROVIDER"); provider != "" {
 				cfg.Provider = provider
 			}
-			if apiKey := os.Getenv("COMMITAI_API_KEY"); apiKey != "" {
+			if apiKey := os.Getenv("SYNX_API_KEY"); apiKey != "" {
 				cfg.APIKey = apiKey
 			}
-			if model := os.Getenv("COMMITAI_MODEL"); model != "" {
+			if model := os.Getenv("SYNX_MODEL"); model != "" {
 				cfg.Model = model
 			}
 
 			if cfg == nil || cfg.APIKey == "" {
-				return fmt.Errorf("configuration not found. Run 'commitai config set' first or set COMMITAI_API_KEY environment variable")
+				return fmt.Errorf("configuration not found. Run 'synx config set' first or set SYNX_API_KEY environment variable")
 			}
 
 			// Get staged diff

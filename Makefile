@@ -2,11 +2,11 @@
 
 # Build the binary
 build:
-	go build -o commitai ./cmd/commitai
+	go build -o synx ./cmd/synx
 
 # Install to /usr/local/bin
 install: build
-	sudo mv commitai /usr/local/bin/
+	sudo mv synx /usr/local/bin/
 
 # Run tests
 test:
@@ -19,7 +19,7 @@ test-coverage:
 
 # Clean build artifacts
 clean:
-	rm -f commitai coverage.out coverage.html
+	rm -f synx coverage.out coverage.html
 	go clean
 
 # Format code
