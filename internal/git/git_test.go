@@ -165,3 +165,15 @@ func TestInsertCommitMessage(t *testing.T) {
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(s) > len(substr))
 }
+
+// testing commit message insertion into a file
+func TestInsertCommitMessageIntoFile(t *testing.T) {
+	tmpDir := t.TempDir()
+	commitMsgFile := filepath.Join(tmpDir, "COMMIT_EDITMSG")
+
+	message := "feat: add new feature"
+
+	if err := InsertCommitMessage(commitMsgFile, message); err != nil {
+		t.Fatalf("Failed to insert commit message: %v", err)
+	}
+}

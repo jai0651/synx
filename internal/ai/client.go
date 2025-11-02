@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/commitai/commitai/pkg/ai"
-	"github.com/rs/zerolog/log"
 )
 
 // Client wraps AI provider clients with retry logic
@@ -37,8 +36,6 @@ func (c *Client) GenerateCommitMessage(ctx context.Context, diff, model string) 
 
 	for attempt := 0; attempt < 5; attempt++ {
 		if attempt > 0 {
-			log.Info().Int("attempt", attempt+1).Dur("backoff", backoff).Msg("Retrying AI request")
-			
 			select {
 			case <-ctx.Done():
 				return "", ctx.Err()
@@ -54,12 +51,10 @@ func (c *Client) GenerateCommitMessage(ctx context.Context, diff, model string) 
 
 		message, err := c.provider.Generate(reqCtx, prompt, model)
 		if err == nil {
-			log.Info().Msg("Successfully generated commit message")
 			return message, nil
 		}
 
 		lastErr = err
-		log.Warn().Err(err).Int("attempt", attempt+1).Msg("AI request failed")
 
 		// Don't retry on client errors (4xx)
 		if ai.IsClientError(err) {
@@ -76,14 +71,15 @@ func buildCommitPrompt(diff string) string {
 
 Analyze the following git diff and generate a commit message that:
 1. Follows the Conventional Commits format: <type>(<scope>): <description>
-2. Has a clear, imperative description
-3. Optionally includes a body explaining the "what" and "why"
-4. Is concise but informative
+2. Must be a SINGLE LINE (no line breaks, no body)
+3. Maximum 20 words total
+4. Has a clear, imperative description
+5. Is concise but informative
 
 Common types: feat, fix, docs, style, refactor, perf, test, chore, build, ci
 
 Git diff:
 %s
 
-Generate only the commit message, nothing else:`, diff)
+Generate only a single-line commit message (max 20 words), nothing else:`, diff)
 }

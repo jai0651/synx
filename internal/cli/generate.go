@@ -9,7 +9,6 @@ import (
 	"github.com/commitai/commitai/internal/ai"
 	"github.com/commitai/commitai/internal/config"
 	"github.com/commitai/commitai/internal/git"
-	"github.com/rs/zerolog/log"
 	"github.com/spf13/cobra"
 )
 
@@ -73,8 +72,6 @@ The message can be printed to stdout or inserted into a commit message file.`,
 			}
 
 			// Generate commit message
-			log.Info().Str("provider", cfg.Provider).Str("model", cfg.Model).Msg("Generating commit message")
-
 			message, err := client.GenerateCommitMessage(ctx, diff, cfg.Model)
 			if err != nil {
 				return fmt.Errorf("failed to generate commit message: %w", err)
@@ -82,16 +79,23 @@ The message can be printed to stdout or inserted into a commit message file.`,
 
 			message = strings.TrimSpace(message)
 
-			// Output or insert message
+			// Validate that we got a message
+			if message == "" {
+				return fmt.Errorf("generated commit message is empty")
+			}
+
+			// Ensure single line and limit to 20 words
+			message = ensureSingleLine(message)
+			message = limitToMaxWords(message, 20)
+
+			// Always print the generated message to stdout
+			fmt.Println(message)
+
+			// Insert into commit message file if requested (used by Git hooks)
 			if insert && commitMsgFile != "" {
-				// Insert into commit message file (used by Git hooks)
 				if err := git.InsertCommitMessage(commitMsgFile, message); err != nil {
 					return fmt.Errorf("failed to insert commit message: %w", err)
 				}
-				log.Info().Msg("Commit message inserted into file")
-			} else {
-				// Print to stdout
-				fmt.Println(message)
 			}
 
 			return nil
@@ -102,4 +106,26 @@ The message can be printed to stdout or inserted into a commit message file.`,
 	cmd.Flags().StringVarP(&commitMsgFile, "file", "f", "", "Path to commit message file (used with --insert)")
 
 	return cmd
+}
+
+// ensureSingleLine converts multi-line message to single line
+func ensureSingleLine(message string) string {
+	// Replace newlines and multiple spaces with single space
+	message = strings.ReplaceAll(message, "\n", " ")
+	message = strings.ReplaceAll(message, "\r", " ")
+	// Collapse multiple spaces to single space
+	for strings.Contains(message, "  ") {
+		message = strings.ReplaceAll(message, "  ", " ")
+	}
+	return strings.TrimSpace(message)
+}
+
+// limitToMaxWords truncates message to maximum word count
+func limitToMaxWords(message string, maxWords int) string {
+	words := strings.Fields(message)
+	if len(words) <= maxWords {
+		return strings.Join(words, " ")
+	}
+	// Return first maxWords words
+	return strings.Join(words[:maxWords], " ")
 }
